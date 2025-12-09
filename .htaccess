@@ -1,0 +1,42 @@
+# Enable rewrite engine
+RewriteEngine On
+ 
+
+# ------------------------------------------------------------
+# Redirect /Site to homepage
+RewriteCond %{REQUEST_URI} ^/Site [NC]
+RewriteRule ^$ http://allenkidsswaroopnagar.in/? [R=301,L]
+
+# ------------------------------------------------------------
+# Redirect HTTP → HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# ------------------------------------------------------------
+# Redirect www → non-www (optional)
+#RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+#RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+# ------------------------------------------------------------
+# Redirect .php → clean URL
+RewriteCond %{THE_REQUEST} /([^.]+)\.php [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# ------------------------------------------------------------
+# Internally rewrite clean URLs to real .php files
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(.+)$ $1.php [L]
+
+# ------------------------------------------------------------
+# Special rewrites for blog and view pages
+RewriteRule ^home$ index.php [NC,L]
+RewriteRule ^blog/([A-Za-z0-9-]+)/?$ detail.php?slug=$1 [NC,L]
+RewriteRule ^view/([A-Za-z0-9-]+)/?$ detail-view.php?slug=$1 [NC,L]
+
+# ------------------------------------------------------------
+# Finally: handle dynamic CMS pages only if no real file/folder exists
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([^/]+)/?$ page-template.php?page=$1 [L,QSA]
